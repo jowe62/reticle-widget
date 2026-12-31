@@ -22,6 +22,23 @@ jobs:
           Copy-Item "$($pkg[0].DirectoryName)/Dependencies/x64/*" dist/beroenden
           Copy-Item installera.ps1, installera.cmd dist
           Get-ChildItem dist -Recurse -Name
+      - name: Testa installation och start
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          powershell -NoProfile -ExecutionPolicy Bypass -File dist/installera.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Installationen misslyckades' }
+          $app = powershell -NoProfile -Command "(Get-AppxPackage ReticleWidget).PackageFamilyName"
+          if (-not $app) { throw 'Paketet ar inte registrerat' }
+          Write-Host "Installerat: $app"
+          explorer.exe "shell:AppsFolder\$app!App"
+          Start-Sleep 10
+          $p = Get-Process ReticleWidget -ErrorAction SilentlyContinue
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2; StartTime=(Get-Date).AddMinutes(-1)} -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+          if (-not $p) { throw 'Appen startade inte' }
+          Write-Host "Appen kor: pid $($p.Id)"
+          exit 0
       - uses: actions/upload-artifact@v4
         with:
           name: ReticleWidget

@@ -1,0 +1,29 @@
+name: Bygg widget
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild src/ReticleWidget.csproj /restore /p:Configuration=Release /p:Platform=x64 /m
+      - name: Packa for installation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkg = @(Get-ChildItem out -Recurse -Include ReticleWidget*.msix, ReticleWidget*.appx)
+          if ($pkg.Count -ne 1) { throw "Forvantade ett paket, hittade $($pkg.Count)" }
+          Copy-Item $pkg[0].FullName pkg.zip
+          Expand-Archive pkg.zip dist/app
+          Remove-Item -LiteralPath 'dist/app/[Content_Types].xml', 'dist/app/AppxBlockMap.xml'
+          New-Item -ItemType Directory dist/beroenden | Out-Null
+          Copy-Item "$($pkg[0].DirectoryName)/Dependencies/x64/*" dist/beroenden
+          Copy-Item installera.ps1, installera.cmd dist
+          Get-ChildItem dist -Recurse -Name
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReticleWidget
+          path: dist
+          if-no-files-found: error

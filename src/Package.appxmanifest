@@ -2,14 +2,17 @@
 
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
-  IgnorableNamespaces="uap uap3">
+  IgnorableNamespaces="uap uap3 mp">
 
   <Identity
     Name="ReticleWidget"
     Publisher="CN=Reticle"
     Version="1.0.0.0" />
+
+  <mp:PhoneIdentity PhoneProductId="6e1b5b0c-3e0d-4e0b-9c1c-6b1d3c9a7f42" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
     <DisplayName>Reticle</DisplayName>
